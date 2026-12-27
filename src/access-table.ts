@@ -53,7 +53,6 @@ export class AccessTable {
   private indexDefinitions: Uint8Array;
   private logLevel: AccessParserLogLevel;
   private onWarning?: (warning: AccessParserWarning) => void;
-  private onError?: (error: AccessParserError) => void;
   private warningCountsBySignature: Map<string, number>;
   private warningTotalsByCode: Map<AccessParserWarningCode, number>;
   public constructor(
@@ -64,7 +63,7 @@ export class AccessTable {
     tableDefs: Dico<Uint8Array>,
     logLevel: AccessParserLogLevel,
     onWarning?: (warning: AccessParserWarning) => void,
-    onError?: (error: AccessParserError) => void,
+    _onError?: (error: AccessParserError) => void,
     private moneyFormats?: ReadonlyMap<string, string>,
   ) {
     this.version = version;
@@ -74,7 +73,6 @@ export class AccessTable {
     this.table = table;
     this.logLevel = logLevel;
     this.onWarning = onWarning;
-    this.onError = onError;
     this.warningCountsBySignature = new Map<string, number>();
     this.warningTotalsByCode = new Map<AccessParserWarningCode, number>();
     [this.columns, this.tableHeader, this.indexDefinitions] = this.getTableColumns();
@@ -102,15 +100,6 @@ export class AccessTable {
     if (occurrence > WARN_PRINT_LIMIT) return;
     if (meta !== undefined) console.warn(`[${code}] ${message}`, meta);
     else console.warn(`[${code}] ${message}`);
-  }
-  private error(code: string, message: string, error?: unknown, meta?: unknown): void {
-    if (this.onError) this.onError({ code, message, error, meta });
-    if (!this.shouldLog("error")) return;
-    if (error !== undefined && meta !== undefined)
-      console.error(`[${code}] ${message}`, { meta, error });
-    else if (error !== undefined) console.error(`[${code}] ${message}`, error);
-    else if (meta !== undefined) console.error(`[${code}] ${message}`, meta);
-    else console.error(`[${code}] ${message}`);
   }
   private emitWarningsSummary(): void {
     if (!this.shouldLog("warn")) return;
